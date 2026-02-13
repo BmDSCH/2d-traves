@@ -15,18 +15,18 @@ void tileHandler::setup(int width, int height) {
 }
 
 void tileHandler::render(SDL_Renderer* renderer) {
+
+	SDL_Texture* ground = textureHandler.LoadTexture(renderer, "Texture/grass2.png");
+	SDL_SetTextureScaleMode(ground, SDL_SCALEMODE_NEAREST);
 	for (int i = 0;   i < tiles.size(); i++) {
 		Tile ct = tiles.at(i);
 		int posX = ct.posX;
 		int posY = ct.posY;
-		float origX = posX, origY = posY, size = ct.size;
-		float x1 = origX, y1 = origY;
-		float x2 = origX, y2 = origY;
+		int size = ct.size;
+		SDL_FRect dst = { posX, posY, size+ 8, size + 8 };
 
+		SDL_RenderTexture(renderer, ground, nullptr, &dst);
 
-		SDL_RenderLine(renderer, x1, y1, x2 + size, y2);
-		SDL_RenderLine(renderer, x2 + size, y2 - size, x1, y1 - size);
-		SDL_RenderLine(renderer, x1, y1 - size, x2, y2);
-		SDL_RenderLine(renderer, x2 + size, y2, x1 + size, y1 - size);
 	}
+	SDL_DestroyTexture(ground);
 }

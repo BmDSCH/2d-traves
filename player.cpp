@@ -1,16 +1,7 @@
 #include "player.h"
 
 void player::update(float dt) {
-	if (velX > speed) velX = 5;
-	posX += velX;
-
-	if (posY <= 544 - rad) {
-		velY = gravity;
-		posY = posY + velY;
-	}
-	else {
-		velY = 0;
-	}
+	position += velocity * dt;
 }
 
 struct points {
@@ -21,7 +12,7 @@ struct points {
 
 
 void player::render(SDL_Renderer* renderer) {
-	DrawCircle(renderer, posX, posY, rad, 1000);
+	DrawCircle(renderer, position.getX(), position.getY(), rad, 1000);
 	//velX = 0;
 }
 

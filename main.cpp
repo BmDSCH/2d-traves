@@ -1,10 +1,13 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_render.h>
+#include <SDL3_image/SDL_image.h>
 #include "player.h"
 #include "tileHandler.h"
 #include <iostream>
+
 int main(int argc, char* argv[])
 {
+    
     int screenW = 800;
     int screenH = 600;
     if (!SDL_Init(SDL_INIT_VIDEO))
@@ -31,24 +34,54 @@ int main(int argc, char* argv[])
 
     tileHandler th;
     player traves;
-    th.setup(800 / 32, 600 / 32);
-   
+
+
+    Uint64 now = SDL_GetPerformanceCounter();
+    Uint64 last = 0;
+    double deltaTime = 0;
+
+    th.setup(2000 / 32, 1000 / 32);
+    
     SDL_Event e;
     bool running = true;
     while (running)
     {
+        //SDL_Log("CWD: %s", SDL_GetBasePath());
+        last = now;
+        now = SDL_GetPerformanceCounter();
+        deltaTime = (double)((now - last) * 1000 / (double)SDL_GetPerformanceFrequency());
+        deltaTime /= 1000.0;
+
+
         while (SDL_PollEvent(&e))
         {
-            const bool* key_states = SDL_GetKeyboardState(NULL);
-            if (e.type == SDL_EVENT_KEY_DOWN) {
-                traves.velX += 1;
+            const bool* keys = SDL_GetKeyboardState(NULL);
+            traves.velocity.set(0,0);
+            if (keys[SDL_SCANCODE_W]) {
+                SDL_Log("Move Up");
+                traves.velocity.setY(-traves.speed);
+            }
+
+            if (keys[SDL_SCANCODE_S]) {
+                SDL_Log("Move Down");
+                traves.velocity.setY(traves.speed);
+            }
+
+            if (keys[SDL_SCANCODE_A]) {
+                SDL_Log("Move Left");
+                traves.velocity.setX(-traves.speed);
+            }
+
+            if (keys[SDL_SCANCODE_D]) {
+                SDL_Log("Move Right");
+                traves.velocity.setX(traves.speed);
             }
             if (e.type == SDL_EVENT_QUIT)
                 running = false;
         }
 
      
-        traves.update(0);
+        traves.update(deltaTime);
        
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
         SDL_RenderClear(renderer);
@@ -57,7 +90,7 @@ int main(int argc, char* argv[])
         th.render(renderer);
         traves.render(renderer);
         SDL_RenderPresent(renderer);
-        //SDL_Delay(16);
+        SDL_Delay(16);
     }
 
     SDL_DestroyWindow(window);
